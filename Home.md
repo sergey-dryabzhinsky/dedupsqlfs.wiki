@@ -1,13 +1,5 @@
 # Welcome to the dedupsqlfs wiki!
 
-## Links
-
-- Mount command usage
-- Do command usage
-- Mkfs command usage
-- Fsck command usage
-
-
 Here is examples of how to use Dedup Sql FS.
 
 ## Prepare
