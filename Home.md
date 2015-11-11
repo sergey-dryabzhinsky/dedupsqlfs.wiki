@@ -78,8 +78,36 @@ do.dedupsqlfs \
      --defragment
 ```
 
-To completly wipe out deleted data and compact database files proceed to Vacuum section.
-
 ## Vacuum 
 
+Completly wipe out deleted data and compact database files:
+```
+do.dedupsqlfs \
+     --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+     --nosync \
+     --nogc-on-umount \
+     --vacuum
+```
 
+## FS Statistics
+
+Along with subvolume stats there is two more.
+
+### List all snapshots
+```
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --list-snapshots-with-stats \
+ --list-snapshots
+```
+
+### FS Usage
+```
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --print-stats
+```
