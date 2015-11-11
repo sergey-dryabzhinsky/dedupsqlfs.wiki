@@ -1,0 +1,85 @@
+# Welcome to the dedupsqlfs wiki!
+
+## Links
+
+- Mount command usage
+- Do command usage
+- Mkfs command usage
+- Fsck command usage
+
+
+Here is examples of how to use Dedup Sql FS.
+
+## Prepare
+1. Add your user to ```fuse``` group: ```sudo usermod -aG fuse YourUserName```.
+2. Choose folders to store FS data and where it will be mounted. For example, ```sudo mkdir -p /var/lib/dedupsqlfuse/mybackup-for-ws1```, ```sudo mkdir -p /mnt/dedupsqlfs/mybackup-for-ws1```.
+3. Set write permissions to your user to there folders: ```sudo chown YourUserName: /var/lib/dedupsqlfuse/mybackup-for-ws1``` and for mount point too.
+
+## Mount FS
+
+Run this:
+```
+mount.dedupsqlfs \
+    --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+    -o noatime \
+    --no-transaction \
+    --nosync \
+    --nogc-on-umount \
+    --compress=zlib \
+    --compression-level=fast \
+    /mnt/dedupsqlfs/mybackup-for-ws1
+```
+
+## Copy data
+
+Now you can copy you data into ```/mnt/dedupsqlfs/mybackup-for-ws1```.
+RSync backups for example.
+
+## Unmount FS
+
+Because FS is not listed in ```/etc/fstab``` file you need to be root to unmount it: ```sudo umount /mnt/dedupsqlfs/mybackup-for-ws1```.
+It can take awhile if FS contains a lot of data.
+
+## Snapshot
+
+There is some trick need to do before make snapshot.
+FS can calculate statistics about self. And it will be used in snapshot listings.
+If it not performed - it will be calculated on each list action call.
+
+So, calculate stats for main subvolume ```@root```:
+```
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --cpu-limit=1 \
+ --snapshot-stats '@root'
+```
+
+And then create new snapshot from it:
+```
+SNAP=`date +%Y_%m_%d-%H_%M_%S` \
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --select-subvol '@root' \
+ --create-snapshot "$SNAP"
+```
+
+## Defragment
+
+Defragmentation for Dedup Sql FS meaning that all unused file names, inodes, indexes, hashes and data blocks are marked as deleted. It allows Sqlite reuse its internal data pages.
+```
+do.dedupsqlfs \
+     --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+     --nosync \
+     --nogc-on-umount \
+     --defragment
+```
+
+To completly wipe out deleted data and compact database files proceed to Vacuum section.
+
+## Vacuum 
+
+
