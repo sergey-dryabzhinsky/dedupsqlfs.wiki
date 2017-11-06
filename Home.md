@@ -103,3 +103,36 @@ do.dedupsqlfs \
  --nogc-on-umount \
  --print-stats
 ```
+
+### Compress and Decompress sqlite table files
+
+At FS version 1.2.912 was added support to compress and decompress
+sqlite table files for tree, inode, index and other subvolume related tables.
+
+At FS version 1.2.925 was added new trick commandline params.
+Now you can decompress sqlite table files before mian backup process.
+And compress them back after all done.
+
+Before version 1.2.925 (de)compression was performed every affected action,
+if you defined `--sqlite-compression-prog` commandline param with not `none` value.
+
+It can reduce sqlfs files by half, except `hash` and `block` table files.
+
+```
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --decompress-subvol-tables
+```
+
+Do backup actions here...
+
+```
+do.dedupsqlfs \
+ --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
+ --nosync \
+ --nogc-on-umount \
+ --sqlite-compression-prog=pigz \
+ --compress-subvol-tables
+```
