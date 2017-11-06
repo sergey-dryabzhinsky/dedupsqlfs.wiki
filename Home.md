@@ -111,10 +111,10 @@ At FS version 1.2.925 was added new trick commandline params.
 Now you can decompress sqlite table files before mian backup process.
 And compress them back after all done.
 
-Before version 1.2.925 (de)compression was performed every affected action,
+Beware of (de)compression: it performed on every affected action,
 if you defined `--sqlite-compression-prog` commandline param with not `none` value.
 
-It can reduce sqlfs files by half, except `hash` and `block` table files.
+Compression may reduce sqlfs files by half, except `hash` and `block` table files.
 
 ```
 do.dedupsqlfs \
