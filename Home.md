@@ -31,6 +31,7 @@ RSync backups for example.
 
 Because FS is not listed in ```/etc/fstab``` file you need to be root to unmount it: ```sudo umount /mnt/dedupsqlfs/mybackup-for-ws1```.
 It can take awhile if FS contains a lot of data.
+You can speedup umount process by mounting FS with `--nogc-on-umount` option.
 
 ## Snapshot
 
