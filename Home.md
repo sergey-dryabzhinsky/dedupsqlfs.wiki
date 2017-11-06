@@ -30,10 +30,12 @@ RSync backups for example.
 ## Unmount FS
 
 Because FS is not listed in ```/etc/fstab``` file you need to be root to unmount it: ```sudo umount /mnt/dedupsqlfs/mybackup-for-ws1```.
+
 It can take awhile if FS contains a lot of data.
+
 You can speedup umount process by mounting FS with `--nogc-on-umount` option.
 
-## Snapshot
+## Snapshot / Subvolume
 
 There is some trick need to do before make snapshot.
 FS can calculate statistics about self. And it will be used in snapshot listings.
@@ -44,8 +46,6 @@ So, calculate stats for main subvolume ```@root```:
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
- --cpu-limit=1 \
  --snapshot-stats '@root'
 ```
 
@@ -55,19 +55,19 @@ SNAP=`date +%Y_%m_%d-%H_%M_%S` \
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
  --select-subvol '@root' \
  --create-snapshot "$SNAP"
 ```
 
+By the way, snapshot is an subvolume with `readonly` flag.
+
 ## Defragment
 
-Defragmentation for Dedup Sql FS meaning that all unused file names, inodes, indexes, hashes and data blocks are marked as deleted. It allows Sqlite reuse its internal data pages.
+Defragmentation for Dedup Sql FS is meaning that all unused file names, inodes, indexes, hashes and data blocks are marked as deleted. It allows Sqlite reuse its internal data pages.
 ```
 do.dedupsqlfs \
      --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
      --nosync \
-     --nogc-on-umount \
      --defragment
 ```
 
@@ -78,7 +78,6 @@ Completly wipe out deleted data and compact database files:
 do.dedupsqlfs \
      --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
      --nosync \
-     --nogc-on-umount \
      --vacuum
 ```
 
@@ -91,7 +90,6 @@ Along with subvolume stats there is two more.
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
  --list-snapshots-with-stats \
  --list-snapshots
 ```
@@ -101,7 +99,6 @@ do.dedupsqlfs \
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
  --print-stats
 ```
 
@@ -123,7 +120,6 @@ It can reduce sqlfs files by half, except `hash` and `block` table files.
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
  --decompress-subvol-tables
 ```
 
@@ -133,7 +129,6 @@ Do backup actions here...
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
  --nosync \
- --nogc-on-umount \
  --sqlite-compression-prog=pigz \
  --compress-subvol-tables
 ```
