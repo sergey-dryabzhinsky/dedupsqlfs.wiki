@@ -3,9 +3,9 @@
 Here is examples of how to use Dedup Sql FS.
 
 ## Prepare
-1. Add your user to ```fuse``` group: ```sudo usermod -aG fuse YourUserName```.
-2. Choose folders to store FS data and where it will be mounted. For example, ```sudo mkdir -p /var/lib/dedupsqlfuse/mybackup-for-ws1```, ```sudo mkdir -p /mnt/dedupsqlfs/mybackup-for-ws1```.
-3. Set write permissions to your user to there folders: ```sudo chown YourUserName: /var/lib/dedupsqlfuse/mybackup-for-ws1``` and for mount point too.
+1. Add your user to `fuse` group: `sudo usermod -aG fuse YourUserName`.
+2. Choose folders to store FS data and where it will be mounted. For example, `sudo mkdir -p /var/lib/dedupsqlfuse/mybackup-for-ws1`, `sudo mkdir -p /mnt/dedupsqlfs/mybackup-for-ws1`.
+3. Set write permissions to your user to there folders: `sudo chown YourUserName: /var/lib/dedupsqlfuse/mybackup-for-ws1` and for mount point too.
 
 ## Mount FS
 
@@ -24,12 +24,12 @@ mount.dedupsqlfs \
 
 ## Copy data
 
-Now you can copy you data into ```/mnt/dedupsqlfs/mybackup-for-ws1```.
+Now you can copy you data into `/mnt/dedupsqlfs/mybackup-for-ws1`.
 RSync backups for example.
 
 ## Unmount FS
 
-Because FS is not listed in ```/etc/fstab``` file you need to be root to unmount it: ```sudo umount /mnt/dedupsqlfs/mybackup-for-ws1```.
+Because FS is not listed in `/etc/fstab` file you need to be root to unmount it: `sudo umount /mnt/dedupsqlfs/mybackup-for-ws1`.
 
 It can take awhile if FS contains a lot of data.
 
@@ -41,7 +41,7 @@ There is some trick need to do before make snapshot.
 FS can calculate statistics about self. And it will be used in snapshot listings.
 If it not performed - it will be calculated on each list action call.
 
-So, calculate stats for main subvolume ```@root```:
+So, calculate stats for main subvolume `@root`:
 ```
 do.dedupsqlfs \
  --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
@@ -73,7 +73,7 @@ do.dedupsqlfs \
 
 ## Vacuum 
 
-Completly wipe out deleted data and compact database files:
+Completely wipe out deleted data and compact database files:
 ```
 do.dedupsqlfs \
      --data=/var/lib/dedupsqlfuse/mybackup-for-ws1 \
@@ -107,14 +107,14 @@ do.dedupsqlfs \
 At FS version 1.2.912 was added support to compress and decompress
 sqlite table files for tree, inode, index and other subvolume related tables.
 
-At FS version 1.2.925 was added new trick commandline params.
-Now you can decompress sqlite table files before mian backup process.
+At FS version 1.2.925 was added new trick command-line params.
+Now you can decompress sqlite table files before main backup process.
 And compress them back after all done.
 
 Beware of (de)compression: it performed on every affected action,
-if you defined `--sqlite-compression-prog` commandline param with not `none` value.
+if you defined `--sqlite-compression-prog` command-line param with not `none` value.
 
-Compression may reduce sqlfs files by half, except `hash` and `block` table files.
+Compression may reduce sqlite table files by half, except `hash` and `block` table files.
 
 ```
 do.dedupsqlfs \
